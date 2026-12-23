@@ -28,11 +28,42 @@ TEMPO: o que acontece em cada segundo (0–1s ..., 1–2,5s ..., 2,5–4s ...)
 PERSONAGEM: ficha + pose inicial (e final, se FLF); tamanho no quadro (% da altura)
 CENÁRIO: ficha + área; estado dos props (ex.: tábua lisa → uma marca → várias)
 ESCALA: alturas em números (personagem vs. objetos)
-CÂMERA: posição e movimento explícitos (travada | push-in 3% em 4s); plano (geral = onde, médio = ação, close = emoção)
+PLANO:  tamanho e ângulo (geral = onde, médio = ação, close = emoção; altura do olho | baixo | alto | plongée total)
+CÂMERA: <movimento>. Movement: o que a câmera faz fisicamente. Speed: ritmo. Framing: o que fica no quadro.
+        End: como o plano termina (ex.: "dolly in. Movement: move forward in a straight line toward the child.
+        Speed: very slow, 3% in 4s. Framing: medium shot, child centered. End: holds still on a medium close-up.")
+LENTE:  focal e foco (35 mm = ambiente, 50 mm = neutro, 85 mm = rosto; foco raso | profundo; rack focus A → B)
+LUZ:    fonte motivada, direção e qualidade (ex.: janela à esquerda, suave, golden hour, rim no cabelo)
+COR:    grade e paleta do plano, presa ao estilo travado (ex.: natural quente; sombras azuladas suaves)
 ATUAÇÃO: o processo emocional quadro a quadro, não um rótulo ("pausa, respira fundo, ombros relaxam, levanta a
          cabeça, sorriso calmo" em vez de "fica feliz")
 ROTA: i2v | primeiro+último quadro | trajetória | referência; modelo; seed(s)
 ```
+
+O campo End obriga a dizer onde o movimento para. Sem ele o modelo continua o movimento ou inventa um zoom.
+
+### Vocabulário de direção
+
+Use o nome canônico da técnica no prompt: o modelo reconhece o termo. Exceção medida no LTX local: nome de
+equipamento (truck, dolly) pode virar objeto na cena; lá, descreva o efeito na imagem. Para animação pintada e narrativa calma,
+comece por estes:
+
+| Campo | Termos úteis | Evite (salvo intenção clara) |
+|---|---|---|
+| Movimento | static locked-off, slow push in, dolly in/out, pedestal up/down, arc left/right, slider, pan, tilt, crane up | whip pan, crash zoom, FPV drone, snorricam, handheld forte |
+| Plano | extreme long, establishing, full body, medium, medium close-up, close-up, insert, over-the-shoulder, two-shot | dutch angle (só para estranhamento) |
+| Ângulo | eye level (na altura da criança), low angle (personagem grande), high angle (personagem pequeno), overhead | worm's-eye extremo |
+| Lente | 35 mm, 50 mm, 85 mm, shallow focus, deep focus, rack focus | fisheye, tilt-shift (vira "miniatura") |
+| Luz | motivated, window light, golden hour, blue hour, soft key, rim light, backlight, dappled, high-key, candlelight | low-key duro, underlighting (assusta criança) |
+| Cor | natural grade, warm amber, palette (chips do estilo travado), cool blue para a noite | teal and orange, bleach bypass, hyper-saturation |
+| Atmosfera | haze, dust motes num raio de luz, mist, rain suave, snow | smoke denso, sparks |
+| Tempo | slow motion leve no clímax, freeze frame, time-lapse para passagem de tempo | speed ramp, stutter, boomerang |
+
+Para pesquisar: **melies.co/cinematic-techniques** (424 técnicas com definição, prompt e "o que costuma dar errado"),
+**aicameramovements.com** (46 movimentos no formato Movement/Speed/Framing/End), **eyecannndy.com** (clipe de cada
+técnica), **shot.cafe** (stills por tamanho de plano, ângulo e cor), **film-grab.com** (stills por filme, com DP e
+câmera). Os stills de filmes têm direitos autorais: servem para estudar a geometria do quadro, nunca como quadro
+inicial nem como referência de estilo numa peça publicada.
 
 ## Rotas de geração (ComfyUI)
 
@@ -64,6 +95,25 @@ enhancer** dos templates.
 - **Duas seeds por ação.** Cerca de 1 em 4 clipes vem com zoom ou intruso.
 - FLF costuma terminar o movimento antes do fim e congelar no quadro-âncora → aparar na montagem ou pedir mais ação.
 
+### Medido num clipe musical (27/11/2026, LTX-2.5 local, 63 clipes)
+
+- **Primeiro + último quadro** funcionou 3 de 3, inclusive para trocar de cenário (presépio de brinquedo → estábulo).
+- **Descreva a câmera pelo efeito na imagem**, sem nome de equipamento: "truck/dolly" fez aparecer um caminhão, 2 de 2.
+- Funcionam: avanço, por cima do ombro, subida vertical. Falharam 4 de 4: deslocamento lateral e recuo. Para esses,
+  mova o still por código.
+- Frase de trava ajuda ("a estrela fica exatamente onde está"). "Appears only once" não teve efeito.
+- Corte o último 0,5 s de todo clipe. Roda de crianças girando troca pessoas de lugar: evite ou use previz.
+
+## Seedance e Kling na Magnific (consultado em 22/12/2026; muda, conferir antes)
+
+- **Seedance 2.6 / Flash:** 4 a 30 s; referências de imagem, personagem e áudio **ou** quadro inicial/final, nunca os
+  dois juntos. Com quadro inicial, ele é o quadro zero: o prompt não contradiz o que já está nele.
+- **Kling 4.5 Preview:** até 45 s, só quadro inicial/final, sem referência. Rascunho barato para testar o plano.
+- Prompt de vídeo descreve ação, câmera, tempo e som. **Não redescreve a aparência** que a referência já define.
+- Um bloco final de exclusões curto e genérico (sem música, sem legenda, sem texto) é aceitável aqui; no LTX local não.
+- Áudio de referência guia o ritmo, mas a voz é refeita: a música original entra sempre por cima, na montagem.
+- Simule o custo e peça autorização antes de gerar.
+
 ## Chroma e composição
 
 - Personagem sobre chroma liso, câmera travada; o cenário entra no compositor. Personagem que veste verde → chroma
@@ -81,6 +131,16 @@ enhancer** dos templates.
 - Fundo de chroma uniforme (desvio-padrão baixo); câmera parada de verdade.
 - Nenhuma pessoa, objeto ou zoom que não foi pedido; props mantêm a forma.
 - Movimento contínuo, sem saltos (diferença quadro a quadro).
+- O movimento pedido é o que aconteceu, e termina como o campo End manda. Falhas típicas por técnica:
+  - **push-in / dolly in:** vira zoom óptico (o fundo não ganha paralaxe) ou não para; o personagem cresce além do
+    tamanho pedido.
+  - **arc / orbit:** o rosto do personagem deforma ou troca de lado; o fundo gira junto com o personagem.
+  - **pedestal / crane:** vira tilt (a câmera gira em vez de subir); o horizonte inclina.
+  - **pan / tilt:** a velocidade varia no meio, e aparece borrão de movimento que não foi pedido.
+  - **static locked-off:** zoom lento ou deriva de alguns pixels (meça num ponto fixo do cenário).
+  - **rack focus:** o foco "pulsa" ou fica tudo nítido; desfoque inventado no personagem.
+- Luz e cor coerentes com o Shot Spec: a direção da luz não troca de lado no meio do clipe, o tom de pele não deriva,
+  a paleta continua a do estilo travado.
 - Registrar modelo, workflow, seed, prompt e resultado de cada clipe: os erros viram regra no Shot Spec seguinte.
 
 ## Máquina local (GPU de 8 GB)
